@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOP ZONE Shop</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#0f172a;color:white;}
+header {background:#020617;padding:15px;text-align:center;font-size:22px;}
+
+.products {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:10px;}
+
+.card {background:#1e293b;padding:10px;border-radius:10px;text-align:center;}
+.card img {width:100%;border-radius:10px;}
+
+button {background:#22c55e;border:none;padding:8px;width:100%;border-radius:8px;color:white;margin-top:5px;}
+
+.cart {position:fixed;bottom:0;width:100%;background:#020617;padding:10px;}
+input {width:100%;padding:8px;margin-top:5px;border-radius:6px;border:none;}
+</style>
+</head>
+
+<body>
+
+<header>TOP ZONE</header>
+
+<div class="products" id="products"></div>
+
+<div class="cart">
+  <div id="total">المجموع: 0 DA</div>
+
+  <input id="name" placeholder="اسمك">
+  <input id="phoneInput" placeholder="رقم الهاتف">
+  <input id="address" placeholder="العنوان">
+
+  <button onclick="sendOrder()">تأكيد الطلب</button>
+</div>
+
+<script>
+
+// 🛍️ المنتجات (تقدر تبدلهم)
+const products = [
+  {name:"ساعة يد",price:3500,image:"https://i.imgur.com/1.jpg"},
+  {name:"سماعات بلوتوث",price:2500,image:"https://i.imgur.com/2.jpg"},
+  {name:"حقيبة رياضية",price:4000,image:"https://i.imgur.com/3.jpg"}
+];
+
+// ✅ رقمك مركب هنا
+const phone = "213561447654";
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const container = document.getElementById("products");
+
+products.forEach((p,i)=>{
+  container.innerHTML += `
+  <div class="card">
+    <img src="${p.image}">
+    <h3>${p.name}</h3>
+    <p>${p.price} DA</p>
+    <button onclick="addToCart(${i})">اضف للسلة</button>
+  </div>`;
+});
+
+function addToCart(i){
+  let item = cart.find(x=>x.name===products[i].name);
+  if(item){item.qty++;} else {cart.push({...products[i],qty:1});}
+  saveCart();
+}
+
+function saveCart(){
+  localStorage.setItem("cart",JSON.stringify(cart));
+  updateTotal();
+}
+
+function updateTotal(){
+  let total=0;
+  cart.forEach(i=> total+=i.price*i.qty);
+  document.getElementById("total").innerText="المجموع: "+total+" DA";
+}
+
+updateTotal();
+
+function sendOrder(){
+  let name=document.getElementById("name").value;
+  let phoneClient=document.getElementById("phoneInput").value;
+  let address=document.getElementById("address").value;
+
+  if(cart.length==0 || !name || !phoneClient || !address){
+    alert("اكمل المعلومات");
+    return;
+  }
+
+  let msg="🛒 طلب جديد\n\n";
+  msg+="👤 الاسم: "+name+"\n";
+  msg+="📞 الهاتف: "+phoneClient+"\n";
+  msg+="📍 العنوان: "+address+"\n\n";
+
+  cart.forEach(i=>{
+    msg+=`${i.name} × ${i.qty}\n`;
+  });
+
+  let total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  msg+="\n💰 المجموع: "+total+" DA";
+
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+}
+
+</script>
+
+</body>
+</html>
